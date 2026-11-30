@@ -30,7 +30,7 @@ function NoticiaRow({ noticia }: { noticia: Noticia }) {
     <article className="group flex flex-col gap-4 overflow-hidden rounded-2xl border border-secondary-200 bg-white p-5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-primary-400 hover:shadow-xl sm:flex-row dark:border-primary-700 dark:bg-gray-900 dark:text-gray-100 dark:hover:border-primary-500 dark:hover:bg-gray-800">
       {imagen ? (
         <div className="h-36 w-full flex-shrink-0 overflow-hidden rounded-xl sm:w-48">
-          <img src={imagen} alt={noticia.titulo} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+          <img src={imagen} alt={noticia.titulo} className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" loading="lazy" />
         </div>
       ) : (
         <div className="flex h-36 w-full flex-shrink-0 items-center justify-center rounded-xl bg-primary-50 text-3xl shadow-inner sm:w-48 dark:bg-primary-900/20">
