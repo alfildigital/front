@@ -16,7 +16,7 @@ function NoticiaCard({ noticia }: { noticia: Noticia }) {
           <img
             src={imagen}
             alt={noticia.titulo}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-scale-down transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
           />
         ) : (

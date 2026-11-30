@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ArrowLeft, Calendar, Tag, Download } from 'lucide-react';
+import { ArrowLeft, Calendar, Tag, Download, X, ZoomIn } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { ErrorBanner } from '@/components/common/ErrorBanner';
 import { Skeleton } from '@/components/common/Skeleton';
@@ -39,8 +39,19 @@ export default function NoticiaDetallePage() {
   const { id } = useParams<{ id: string }>();
   const numericId = parseInt(id ?? '0', 10);
   const { data, isPending, isError, refetch } = useNoticia(numericId);
+  const [imagenAmpliada, setImagenAmpliada] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const imagen = data ? noticiaImagen(data) : null;
   const adjuntoUrl = useAdjuntoUrl(data);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (imagenAmpliada && !dialog.open) dialog.showModal();
+    if (!imagenAmpliada && dialog.open) dialog.close();
+  }, [imagenAmpliada]);
+
   const tituloSeo = data?.titulo
     ? truncateText(data.titulo, 35)
     : `Noticia ${numericId}`;
@@ -108,13 +119,69 @@ export default function NoticiaDetallePage() {
             </Reveal>
 
             {imagen && (
-              <div className="mb-8 overflow-hidden rounded-xl">
-                <img
-                  src={imagen}
-                  alt={data.titulo}
-                  className="h-64 w-full object-cover transition-transform duration-300 hover:scale-105 sm:h-80"
-                />
-              </div>
+              <>
+                <div className="group relative mb-8 border border-collapse border-secondary-200 overflow-hidden rounded-xl dark:border-primary-700">
+                  <button
+                    type="button"
+                    className="block w-full cursor-zoom-in"
+                    aria-label={`Ampliar imagen: ${data.titulo}`}
+                    title="Ampliar imagen"
+                    onClick={() => setImagenAmpliada(true)}
+                  >
+                    <img
+                      src={imagen}
+                      alt={data.titulo}
+                      className="h-64 w-full object-contain sm:h-80"
+                    />
+                    <span className="absolute bottom-3 right-3 rounded-full bg-black/65 p-2 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                      <ZoomIn className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                  </button>
+                </div>
+
+                <dialog
+                  ref={dialogRef}
+                  aria-label={`Imagen ampliada: ${data.titulo}`}
+                  className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-4 text-white backdrop:bg-transparent"
+                  onCancel={(event) => {
+                    event.preventDefault();
+                    setImagenAmpliada(false);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                      event.preventDefault();
+                      setImagenAmpliada(false);
+                    }
+                  }}
+                  onClick={(event) => {
+                    if (event.target === event.currentTarget) setImagenAmpliada(false);
+                  }}
+                >
+                  <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
+                    <img
+                      src={imagen}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
+                    />
+                    <button
+                      type="button"
+                      autoFocus
+                      aria-label="Cerrar imagen ampliada"
+                      title="Cerrar"
+                      className="absolute right-4 top-4 z-20 rounded-full bg-black/25 p-2 text-white transition-colors hover:bg-black/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                      onClick={() => setImagenAmpliada(false)}
+                    >
+                      <X className="h-6 w-6" aria-hidden="true" />
+                    </button>
+                    <img
+                      src={imagen}
+                      alt={data.titulo}
+                      className="relative z-10 max-h-full max-w-full object-contain drop-shadow-[0_8px_30px_rgba(0,0,0,0.35)]"
+                    />
+                  </div>
+                </dialog>
+              </>
             )}
 
             <div
