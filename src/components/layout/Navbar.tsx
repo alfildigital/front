@@ -190,11 +190,29 @@ function Dropdown({ item }: DropdownProps) {
 // Main Navbar
 // ---------------------------------------------------------------------------
 
+// Logo normal:
+// C:\xampp\htdocs\front\public\imagenes\new_logo.webp
+// Logo navideno (08/12 al 06/01):
+// C:\xampp\htdocs\front\public\imagenes\Emblema_navideño_de_Educación_Especial.png
+const NORMAL_NAVBAR_LOGO = '/imagenes/new_logo.webp';
+const FESTIVE_NAVBAR_LOGO = '/imagenes/Emblema_navideño_de_Educación_Especial.png';
+
+function isFestiveSeason(date = new Date()) {
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+
+  const afterDecemberStart = month === 12 && day >= 8;
+  const beforeJanuaryEnd = month === 1 && day <= 6;
+
+  return afterDecemberStart || beforeJanuaryEnd;
+}
+
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const location = useLocation();
+  const navbarLogo = isFestiveSeason() ? FESTIVE_NAVBAR_LOGO : NORMAL_NAVBAR_LOGO;
 
 {/*Login */}
 
@@ -232,8 +250,8 @@ export function Navbar() {
             to="/"
             className="flex items-center text-lg font-bold text-primary-600 dark:text-primary-400"
           >
-            <div className="flex h-12 w-12 items-center bg-white justify-center rounded-2xl mx-2">
-              <img className="h-full w-full rounded-full object-contain" src="/imagenes/new_logo.webp" alt="LOGO" />
+            <div className="flex h-12 w-12 items-center bg-transparent justify-center rounded-2xl mx-2">
+              <img className="h-full w-full rounded-full object-contain" src={navbarLogo} alt="LOGO" />
             </div>
             <span className="hidden sm:block text-sm font-semibold text-primary-700 dark:text-primary-300">
               <h2 className="text-justify">Colegio de Profesionales</h2>

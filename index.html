@@ -3,8 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <link rel="icon" type="image/webp" href="/imagenes/new_logo.webp" />
-    <link rel="apple-touch-icon" href="/imagenes/new_logo.webp" />
+    <!--
+      FAVICON NORMAL:
+      C:\xampp\htdocs\front\public\imagenes\new_logo.webp
+      También se sirve desde la web como: /imagenes/new_logo.webp
+    -->
+    <!--
+      FAVICON NAVIDEÑO (08/12 al 06/01):
+      C:\xampp\htdocs\front\public\imagenes\Emblema_navideño_de_Educación_Especial.png
+      También se sirve desde la web como: /imagenes/Emblema_navideño_de_Educación_Especial.png
+    -->
+    <link id="dynamic-favicon" rel="icon" type="image/webp" href="/imagenes/new_logo.webp" />
+    <link id="dynamic-apple-icon" rel="apple-touch-icon" href="/imagenes/new_logo.webp" />
+
+    <script>
+      // Cambia el logo de pestaña entre el 08/12 y el 06/01 (ambos incluidos).
+      // Las rutas comienzan con / porque public se expone directamente desde la raíz.
+      function isFestiveSeason(date = new Date()) {
+        const month = date.getMonth() + 1;
+        const day = date.getDate();
+
+        const afterDecemberStart = month === 12 && day >= 8;
+        const beforeJanuaryEnd = month === 1 && day <= 6;
+
+        return afterDecemberStart || beforeJanuaryEnd;
+      }
+
+      const normalFavicon = "/imagenes/new_logo.webp";
+      const festiveFavicon = "/imagenes/Emblema_navideño_de_Educación_Especial.png";
+      const festive = isFestiveSeason();
+
+      const favicon = document.getElementById("dynamic-favicon");
+      const appleIcon = document.getElementById("dynamic-apple-icon");
+
+      favicon.href = festive ? festiveFavicon : normalFavicon;
+      favicon.type = festive ? "image/png" : "image/webp";
+      appleIcon.href = festive ? festiveFavicon : normalFavicon;
+    </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
